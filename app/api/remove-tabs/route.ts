@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { PDFParse } from "pdf-parse";
+import { getDocumentProxy } from "unpdf";
 import { PDFDocument } from "pdf-lib";
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
@@ -103,7 +103,6 @@ export async function POST(request: Request) {
 
     const originalBuffer = await file.arrayBuffer();
     const uint8Array = new Uint8Array(originalBuffer);
-    const pdfCopy = new Uint8Array(uint8Array);
 
     // Validate PDF magic bytes (%PDF)
     if (!isPdfMagicBytes(uint8Array)) {
@@ -124,21 +123,26 @@ export async function POST(request: Request) {
       );
     }
 
-    // Extract text from each page
-    const parser = new PDFParse({ data: pdfCopy });
-    const textResult = await parser.getText();
-    await parser.destroy();
+    // Extract text from each page using unpdf
+    const pdf = await getDocumentProxy(new Uint8Array(uint8Array));
 
-    // Determine which pages to remove (0-indexed)
     const pagesToRemove = new Set<number>();
 
-    for (const page of textResult.pages) {
-      const pageText = page.text.trim().toLowerCase();
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const textContent = await page.getTextContent();
+      const pageText = textContent.items
+        .filter((item): item is Extract<typeof item, { str: string }> => "str" in item)
+        .map((item) => item.str)
+        .join("")
+        .trim()
+        .toLowerCase();
+
       if (pageText.length === 0) continue;
 
       for (const tab of trimmedTabs) {
         if (pageText === tab) {
-          pagesToRemove.add(page.num - 1); // pdf-parse uses 1-indexed
+          pagesToRemove.add(i - 1); // 0-indexed for pdf-lib
           break;
         }
       }
