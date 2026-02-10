@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8f9fa;
+  --foreground: #202124;
+  --g-blue: #1a73e8;
+  --g-blue-hover: #1765cc;
+  --g-surface: #ffffff;
+  --g-border: #dadce0;
+  --g-text-secondary: #5f6368;
+  --g-red: #d93025;
+  --g-green: #188038;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-g-blue: var(--g-blue);
+  --color-g-blue-hover: var(--g-blue-hover);
+  --color-g-surface: var(--g-surface);
+  --color-g-border: var(--g-border);
+  --color-g-text-secondary: var(--g-text-secondary);
+  --color-g-red: var(--g-red);
+  --color-g-green: var(--g-green);
+  --font-sans: var(--font-roboto);
+}
+
+html {
+  color-scheme: light only;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Roboto", Arial, Helvetica, sans-serif;
+}
